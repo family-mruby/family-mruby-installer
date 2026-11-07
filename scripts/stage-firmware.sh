@@ -81,6 +81,17 @@ if [[ -n "$TAB5_BUILD" && -d "$TAB5_BUILD" ]]; then
   stage "fmruby-core-tab5" "$TAB5_BUILD" "ESP32-P4"
 fi
 
+# Headless boards (M5Stack StickS3 and AtomS3R, ESP32-S3): single-chip
+# firmware, staged only when the caller provides the build dir (3.0.0 on).
+STICKS3_BUILD="${FMRUBY_CORE_STICKS3_BUILD:-}"
+if [[ -n "$STICKS3_BUILD" && -d "$STICKS3_BUILD" ]]; then
+  stage "fmruby-core-sticks3" "$STICKS3_BUILD" "ESP32-S3"
+fi
+ATOMS3R_BUILD="${FMRUBY_CORE_ATOMS3R_BUILD:-}"
+if [[ -n "$ATOMS3R_BUILD" && -d "$ATOMS3R_BUILD" ]]; then
+  stage "fmruby-core-atoms3r" "$ATOMS3R_BUILD" "ESP32-S3"
+fi
+
 echo
 echo "Done. Next steps:"
 echo "  1. Edit versions.json and add: { \"tag\": \"${VER}\", \"released\": \"$(date +%Y-%m-%d)\" }"

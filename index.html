@@ -195,6 +195,9 @@ esp-web-install-button button[slot="activate"]:hover { background: var(--ruby-da
       <li data-i18n="liUsb">Connect the device over USB</li>
       <li data-i18n="liRetro">Retro (Narya v3 board) has two chips: the core (fmruby-core) and the sub (fmruby-graphics-audio). Flash each one from its own button</li>
       <li data-i18n="liModern">Modern (M5Stack Tab5, Narya v4 board in development) has one chip. The Tab5 button is all you need</li>
+      <li data-i18n="liHeadless">Headless (M5Stack StickS3, AtomS3R) has one chip and a small screen. After flashing, set up WiFi from the Family mruby Console in the browser over BLE</li>
+      <li data-i18n="liSameVer">From 3.0.0 on, the core refuses a sub (Retro's fmruby-graphics-audio) of another version: flash both chips with the same version</li>
+      <li><span data-i18n="liLinux">The Linux version (.deb for amd64 and arm64) is not flashed from here: it is attached to each release on GitHub</span> (<a href="https://github.com/family-mruby/family-mruby/releases" target="_blank" rel="noopener">Releases</a>)</li>
       <li data-i18n="liBackup">Flashing overwrites the data in flash. Back up anything you need first</li>
     </ul>
   </div>
@@ -243,6 +246,29 @@ esp-web-install-button button[slot="activate"]:hover { background: var(--ruby-da
     </div>
   </div>
 
+  <div class="model-group" id="target-headless">
+    <h2>Family mruby Headless</h2>
+    <p class="model-desc" data-i18n="headlessDesc">ESP32-S3 (single chip, small screen). Connect it with a USB-C cable. WiFi is set up afterwards from the Console over BLE</p>
+
+    <div class="target" id="target-sticks3">
+      <h3>fmruby-core-sticks3 <span class="chip-tag">ESP32-S3 (M5Stack StickS3)</span></h3>
+      <p data-i18n="sticks3Desc">Firmware for the M5Stack StickS3</p>
+      <esp-web-install-button id="btn-sticks3">
+        <button slot="activate">Connect &amp; Flash StickS3 firmware</button>
+      </esp-web-install-button>
+    </div>
+
+    <div class="target" id="target-atoms3r">
+      <h3>fmruby-core-atoms3r <span class="chip-tag">ESP32-S3 (M5Stack AtomS3R)</span></h3>
+      <p data-i18n="atoms3rDesc">Firmware for the M5Stack AtomS3R</p>
+      <esp-web-install-button id="btn-atoms3r">
+        <button slot="activate">Connect &amp; Flash AtomS3R firmware</button>
+      </esp-web-install-button>
+    </div>
+
+    <p class="model-desc"><a href="https://family-mruby.github.io/console/" target="_blank" rel="noopener">Family mruby Console</a></p>
+  </div>
+
   <div class="footer">
     <p>Powered by <a href="https://esphome.github.io/esp-web-tools/" target="_blank" rel="noopener">ESP Web Tools</a></p>
     <p>Source: <a href="https://github.com/family-mruby/family-mruby-installer" target="_blank" rel="noopener">family-mruby/family-mruby-installer</a></p>
@@ -276,7 +302,13 @@ esp-web-install-button button[slot="activate"]:hover { background: var(--ruby-da
       coreDesc: 'ESP32-S3 コアマイコン',
       gfxDesc: 'ESP32-WROVER サブマイコン。NTSC 映像出力と I2S 音声出力を行う',
       modernDesc: 'ESP32-P4 (1 チップ構成)。USB-C ケーブルで接続して書き込む',
-      tab5Desc: 'M5Stack Tab5 向けファームウェア'
+      tab5Desc: 'M5Stack Tab5 向けファームウェア',
+      liHeadless: 'Headless (M5Stack StickS3, AtomS3R) は小さな画面の 1 チップ構成です。書き込んだ後、ブラウザの Family mruby Console から BLE で WiFi を設定してください',
+      liSameVer: '3.0.0 から、コアは版の違うサブ (Retro の fmruby-graphics-audio) とつながりません。2 つのチップを同じ版で書き込んでください',
+      liLinux: 'Linux 版 (amd64・arm64 の .deb) はここからは書き込みません。GitHub の各リリースに添付しています',
+      headlessDesc: 'ESP32-S3 (1 チップ構成、小さな画面)。USB-C ケーブルで接続して書き込む。WiFi は後から Console で BLE 経由で設定する',
+      sticks3Desc: 'M5Stack StickS3 向けファームウェア',
+      atoms3rDesc: 'M5Stack AtomS3R 向けファームウェア'
     }
   };
 
@@ -310,6 +342,11 @@ esp-web-install-button button[slot="activate"]:hover { background: var(--ruby-da
   const btnGfx  = document.getElementById('btn-gfx');
   const btnTab5 = document.getElementById('btn-tab5');
   const tab5Box = document.getElementById('target-tab5');
+  const btnSticks3 = document.getElementById('btn-sticks3');
+  const btnAtoms3r = document.getElementById('btn-atoms3r');
+  const headlessBox = document.getElementById('target-headless');
+  const sticks3Box = document.getElementById('target-sticks3');
+  const atoms3rBox = document.getElementById('target-atoms3r');
   const unsup   = document.getElementById('unsupported');
 
   if (!('serial' in navigator)) {
@@ -324,6 +361,16 @@ esp-web-install-button button[slot="activate"]:hover { background: var(--ruby-da
     fetch(`firmware/${ver}/fmruby-core-tab5/manifest.json`, { method: 'HEAD', cache: 'no-store' })
       .then(r => { tab5Box.style.display = r.ok ? '' : 'none'; })
       .catch(() => { tab5Box.style.display = 'none'; });
+    // Releases before 3.0.0 have no headless firmware; hide each one that is
+    // missing, and the whole group when both are.
+    btnSticks3.setAttribute('manifest', `firmware/${ver}/fmruby-core-sticks3/manifest.json`);
+    btnAtoms3r.setAttribute('manifest', `firmware/${ver}/fmruby-core-atoms3r/manifest.json`);
+    const probe = (name, box) =>
+      fetch(`firmware/${ver}/${name}/manifest.json`, { method: 'HEAD', cache: 'no-store' })
+        .then(r => { box.style.display = r.ok ? '' : 'none'; return r.ok; })
+        .catch(() => { box.style.display = 'none'; return false; });
+    Promise.all([probe('fmruby-core-sticks3', sticks3Box), probe('fmruby-core-atoms3r', atoms3rBox)])
+      .then(([a, b]) => { headlessBox.style.display = (a || b) ? '' : 'none'; });
   }
 
   fetch('versions.json', { cache: 'no-store' })
