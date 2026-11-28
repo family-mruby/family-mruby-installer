@@ -1,0 +1,32 @@
+{
+  "name": "fmruby-core-tab5",
+  "version": "3.1.1",
+  "new_install_prompt_erase": true,
+  "builds": [
+    {
+      "chipFamily": "ESP32-P4",
+      "parts": [
+        {
+          "path": "bootloader.bin",
+          "offset": 8192
+        },
+        {
+          "path": "partition-table.bin",
+          "offset": 32768
+        },
+        {
+          "path": "fmruby-core.bin",
+          "offset": 65536
+        },
+        {
+          "path": "storage.bin",
+          "offset": 8388608
+        },
+        {
+          "path": "font_ja.bin",
+          "offset": 15400960
+        }
+      ]
+    }
+  ]
+}
