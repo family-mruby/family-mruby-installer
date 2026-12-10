@@ -194,7 +194,7 @@ esp-web-install-button button[slot="activate"]:hover { background: var(--ruby-da
       <li data-i18n="liTested">Tested with Chrome on Windows 11. Other environments are unverified</li>
       <li data-i18n="liUsb">Connect the device over USB</li>
       <li data-i18n="liRetro">Retro (Narya v3 board) has two chips: the core (fmruby-core) and the sub (fmruby-graphics-audio). Flash each one from its own button</li>
-      <li data-i18n="liModern">Modern (M5Stack Tab5, Narya v4 board in development) has one chip. The Tab5 button is all you need</li>
+      <li data-i18n="liModern">Modern (M5Stack Tab5, M5Stack CoreP4X, Narya v4 board in development) has one chip. Flash it from the button of your device: the Tab5 and the CoreP4X take different firmware</li>
       <li data-i18n="liHeadless">Headless (M5Stack StickS3, AtomS3R) has one chip and a small screen. After flashing, set up WiFi from the Family mruby Console in the browser over BLE</li>
       <li data-i18n="liSameVer">From 3.0.0 on, the core refuses a sub (Retro's fmruby-graphics-audio) of another version: flash both chips with the same version</li>
       <li><span data-i18n="liLinux">The Linux version (.deb for amd64 and arm64) is not flashed from here: it is attached to each release on GitHub</span> (<a href="https://github.com/family-mruby/family-mruby/releases" target="_blank" rel="noopener">Releases</a>)</li>
@@ -233,15 +233,23 @@ esp-web-install-button button[slot="activate"]:hover { background: var(--ruby-da
     </div>
   </div>
 
-  <div class="model-group" id="target-tab5">
+  <div class="model-group" id="target-modern">
     <h2>Family mruby Modern</h2>
     <p class="model-desc" data-i18n="modernDesc">ESP32-P4 (single chip). Connect it with a USB-C cable</p>
 
-    <div class="target">
+    <div class="target" id="target-tab5">
       <h3>fmruby-core-tab5 <span class="chip-tag">ESP32-P4 (M5Stack Tab5)</span></h3>
       <p data-i18n="tab5Desc">Firmware for the M5Stack Tab5</p>
       <esp-web-install-button id="btn-tab5">
         <button slot="activate">Connect &amp; Flash Tab5 firmware</button>
+      </esp-web-install-button>
+    </div>
+
+    <div class="target" id="target-corep4x">
+      <h3>fmruby-core-corep4x <span class="chip-tag">ESP32-P4 (M5Stack CoreP4X)</span></h3>
+      <p data-i18n="corep4xDesc">Firmware for the M5Stack CoreP4X (480x480 screen). WiFi and BLE need the ESP32-C6 add-on</p>
+      <esp-web-install-button id="btn-corep4x">
+        <button slot="activate">Connect &amp; Flash CoreP4X firmware</button>
       </esp-web-install-button>
     </div>
   </div>
@@ -291,7 +299,7 @@ esp-web-install-button button[slot="activate"]:hover { background: var(--ruby-da
       liTested: 'Chrome on Windows 11 で動作確認しています。他の環境は未確認です',
       liUsb: 'デバイスを USB で接続してください',
       liRetro: 'Retro (Narya v3 ボード) はコア (fmruby-core) とサブ (fmruby-graphics-audio) の 2 チップ構成です。それぞれ対応するボタンから書き込んでください',
-      liModern: 'Modern (M5Stack Tab5, Narya v4 ボード (開発中)) は 1 チップ構成です。Tab5 だけ書き込めば動きます',
+      liModern: 'Modern (M5Stack Tab5, M5Stack CoreP4X, Narya v4 ボード (開発中)) は 1 チップ構成です。お使いの機種のボタンから書き込んでください。Tab5 と CoreP4X はファームウェアが別です',
       liBackup: 'フラッシュのデータは上書きされるので、重要なデータは事前にバックアップしてください',
       secTitle: 'セキュリティ: WiFi / BLE にアクセス制限はありません',
       secRd: 'リモートデスクトップ (HTTP / WebSocket) は認証がありません。同じネットワーク上の誰からでも画面の閲覧とキーボード・マウス操作ができます',
@@ -303,6 +311,7 @@ esp-web-install-button button[slot="activate"]:hover { background: var(--ruby-da
       gfxDesc: 'ESP32-WROVER サブマイコン。NTSC 映像出力と I2S 音声出力を行う',
       modernDesc: 'ESP32-P4 (1 チップ構成)。USB-C ケーブルで接続して書き込む',
       tab5Desc: 'M5Stack Tab5 向けファームウェア',
+      corep4xDesc: 'M5Stack CoreP4X 向けファームウェア (480x480 の画面)。WiFi と BLE には ESP32-C6 の拡張が要ります',
       liHeadless: 'Headless (M5Stack StickS3, AtomS3R) は小さな画面の 1 チップ構成です。書き込んだ後、ブラウザの Family mruby Console から BLE で WiFi を設定してください',
       liSameVer: '3.0.0 から、コアは版の違うサブ (Retro の fmruby-graphics-audio) とつながりません。2 つのチップを同じ版で書き込んでください',
       liLinux: 'Linux 版 (amd64・arm64 の .deb) はここからは書き込みません。GitHub の各リリースに添付しています',
@@ -341,7 +350,10 @@ esp-web-install-button button[slot="activate"]:hover { background: var(--ruby-da
   const btnCore = document.getElementById('btn-core');
   const btnGfx  = document.getElementById('btn-gfx');
   const btnTab5 = document.getElementById('btn-tab5');
+  const modernBox = document.getElementById('target-modern');
   const tab5Box = document.getElementById('target-tab5');
+  const btnCorep4x = document.getElementById('btn-corep4x');
+  const corep4xBox = document.getElementById('target-corep4x');
   const btnSticks3 = document.getElementById('btn-sticks3');
   const btnAtoms3r = document.getElementById('btn-atoms3r');
   const headlessBox = document.getElementById('target-headless');
@@ -356,19 +368,21 @@ esp-web-install-button button[slot="activate"]:hover { background: var(--ruby-da
   function setManifests(ver) {
     btnCore.setAttribute('manifest', `firmware/${ver}/fmruby-core/manifest.json`);
     btnGfx .setAttribute('manifest', `firmware/${ver}/fmruby-graphics-audio/manifest.json`);
-    btnTab5.setAttribute('manifest', `firmware/${ver}/fmruby-core-tab5/manifest.json`);
-    // Releases before 2.0.0 have no Tab5 firmware; hide the section then.
-    fetch(`firmware/${ver}/fmruby-core-tab5/manifest.json`, { method: 'HEAD', cache: 'no-store' })
-      .then(r => { tab5Box.style.display = r.ok ? '' : 'none'; })
-      .catch(() => { tab5Box.style.display = 'none'; });
-    // Releases before 3.0.0 have no headless firmware; hide each one that is
-    // missing, and the whole group when both are.
-    btnSticks3.setAttribute('manifest', `firmware/${ver}/fmruby-core-sticks3/manifest.json`);
-    btnAtoms3r.setAttribute('manifest', `firmware/${ver}/fmruby-core-atoms3r/manifest.json`);
     const probe = (name, box) =>
       fetch(`firmware/${ver}/${name}/manifest.json`, { method: 'HEAD', cache: 'no-store' })
         .then(r => { box.style.display = r.ok ? '' : 'none'; return r.ok; })
         .catch(() => { box.style.display = 'none'; return false; });
+    // Releases before 2.0.0 have no Modern firmware, and the CoreP4X's starts
+    // later than the Tab5's; hide each one that is missing, and the whole
+    // group when both are.
+    btnTab5.setAttribute('manifest', `firmware/${ver}/fmruby-core-tab5/manifest.json`);
+    btnCorep4x.setAttribute('manifest', `firmware/${ver}/fmruby-core-corep4x/manifest.json`);
+    Promise.all([probe('fmruby-core-tab5', tab5Box), probe('fmruby-core-corep4x', corep4xBox)])
+      .then(([a, b]) => { modernBox.style.display = (a || b) ? '' : 'none'; });
+    // Releases before 3.0.0 have no headless firmware; hide each one that is
+    // missing, and the whole group when both are.
+    btnSticks3.setAttribute('manifest', `firmware/${ver}/fmruby-core-sticks3/manifest.json`);
+    btnAtoms3r.setAttribute('manifest', `firmware/${ver}/fmruby-core-atoms3r/manifest.json`);
     Promise.all([probe('fmruby-core-sticks3', sticks3Box), probe('fmruby-core-atoms3r', atoms3rBox)])
       .then(([a, b]) => { headlessBox.style.display = (a || b) ? '' : 'none'; });
   }

@@ -81,6 +81,13 @@ if [[ -n "$TAB5_BUILD" && -d "$TAB5_BUILD" ]]; then
   stage "fmruby-core-tab5" "$TAB5_BUILD" "ESP32-P4"
 fi
 
+# Modern (M5Stack CoreP4X, ESP32-P4 v3.x): its own firmware (the Tab5's
+# does not run on it), staged only when the caller provides the build dir.
+COREP4X_BUILD="${FMRUBY_CORE_COREP4X_BUILD:-}"
+if [[ -n "$COREP4X_BUILD" && -d "$COREP4X_BUILD" ]]; then
+  stage "fmruby-core-corep4x" "$COREP4X_BUILD" "ESP32-P4"
+fi
+
 # Headless boards (M5Stack StickS3 and AtomS3R, ESP32-S3): single-chip
 # firmware, staged only when the caller provides the build dir (3.0.0 on).
 STICKS3_BUILD="${FMRUBY_CORE_STICKS3_BUILD:-}"
